@@ -3,149 +3,317 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Roadrunner</title>
+<title>The Roadrunner | Our Journey</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   background: #101820;
-  color: #f3f4f2;
+  color: #f1f3f3;
   font-family: Arial, sans-serif;
 }
-header { padding: 25px; text-align: center; }
-header h1 { letter-spacing: 5px; margin-bottom: 5px; }
-header p { color: #9caeb9; }
-main { max-width: 1000px; margin: auto; padding: 15px; }
+
+header {
+  text-align: center;
+  padding: 38px 15px 25px;
+}
+
+header h1 {
+  letter-spacing: 6px;
+  font-size: 28px;
+  margin: 0;
+}
+
+header p {
+  color: #a6b7c0;
+  margin-top: 10px;
+}
+
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 15px;
+}
+
 .panel {
   background: #1b2933;
   border: 1px solid #30414c;
-  border-radius: 15px;
-  padding: 20px;
-  margin-bottom: 15px;
+  border-radius: 16px;
+  padding: 23px;
+  margin-bottom: 18px;
 }
+
+.eyebrow {
+  color: #9aafbb;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
 .stats {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
 }
-.stat small { color: #9caeb9; }
-.stat h2 { margin-bottom: 0; }
-#map { height: 430px; border-radius: 12px; }
+
+.stats h2 {
+  font-size: 21px;
+  margin: 9px 0;
+}
+
+.date {
+  color: #9aafbb;
+  font-size: 14px;
+  margin-top: 22px;
+}
+
+.progress-heading {
+  display: flex;
+  justify-content: space-between;
+  margin: 22px 0 10px;
+  font-size: 13px;
+}
+
 .progress {
-  height: 9px;
   background: #354650;
+  height: 10px;
   border-radius: 20px;
   overflow: hidden;
 }
-#bar { height: 100%; width: 0%; background: #80c6df; }
-#percent { color: #80c6df; }
-#stops { line-height: 2; color: #c4d0d6; }
-footer { text-align: center; color: #80919c; padding: 25px; }
+
+#bar {
+  height: 100%;
+  width: 0%;
+  background: #80c6df;
+  transition: width .5s ease;
+}
+
+#percent {
+  color: #80c6df;
+}
+
+h3 {
+  font-size: 17px;
+  margin: 0 0 18px;
+}
+
+#map {
+  height: 440px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#stops {
+  display: grid;
+  gap: 10px;
+}
+
+.stop {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  background: #24343f;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.stop small {
+  color: #9aafbb;
+}
+
+.stop.active {
+  border: 1px solid #80c6df;
+}
+
+.stop.done {
+  opacity: .65;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #82939d;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+@media(max-width:600px) {
+  header h1 { font-size: 22px; }
+  .stats { grid-template-columns: 1fr; gap: 10px; }
+  #map { height: 340px; }
+  .panel { padding: 17px; }
+}
 </style>
 </head>
+
 <body>
+
 <header>
   <h1>THE ROADRUNNER</h1>
   <p>One journey. One crew. Countless memories.</p>
 </header>
 
 <main>
-  <section class="panel">
-    <div class="stats">
-      <div class="stat">
-        <small>CURRENT DESTINATION</small>
-        <h2 id="current">Loading...</h2>
-      </div>
-      <div class="stat">
-        <small>NEXT DESTINATION</small>
-        <h2 id="next">Loading...</h2>
-      </div>
+
+<section class="panel">
+  <div class="stats">
+    <div>
+      <div class="eyebrow">CURRENT DESTINATION</div>
+      <h2 id="current">Loading...</h2>
     </div>
-    <p id="date"></p>
-    <p>JOURNEY PROGRESS <strong id="percent">0%</strong></p>
-    <div class="progress"><div id="bar"></div></div>
-  </section>
 
-  <section class="panel">
-    <h2>Our journey</h2>
-    <div id="map"></div>
-  </section>
+    <div>
+      <div class="eyebrow">NEXT DESTINATION</div>
+      <h2 id="next">Loading...</h2>
+    </div>
+  </div>
 
-  <section class="panel">
-    <h2>Upcoming destinations</h2>
-    <div id="stops"></div>
-  </section>
+  <div class="date" id="date"></div>
+
+  <div class="progress-heading">
+    <span>JOURNEY PROGRESS</span>
+    <strong id="percent">0%</strong>
+  </div>
+
+  <div class="progress">
+    <div id="bar"></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h3>Our journey</h3>
+  <div id="map"></div>
+</section>
+
+<section class="panel">
+  <h3>Upcoming destinations</h3>
+  <div id="stops"></div>
+</section>
+
 </main>
 
-<footer>THE ROADRUNNER · OUR SHARED JOURNEY</footer>
+<footer>
+  THE ROADRUNNER · OUR SHARED JOURNEY
+</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
 const stops = [
-  {date:"2026-12-10", name:"Portland, Oregon", lat:45.5152, lng:-122.6784},
-  {date:"2026-12-11", name:"Portland, Oregon", lat:45.5152, lng:-122.6784},
-  {date:"2026-12-12", name:"Astoria, Oregon", lat:46.1879, lng:-123.8313},
-  {date:"2026-12-13", name:"Newport, Oregon", lat:44.6368, lng:-124.0535},
-  {date:"2026-12-14", name:"Brookings, Oregon", lat:42.0526, lng:-124.2839},
-  {date:"2026-12-15", name:"Eureka, California", lat:40.8021, lng:-124.1637},
-  {date:"2026-12-16", name:"Mendocino, California", lat:39.3077, lng:-123.7995},
-  {date:"2026-12-17", name:"San Francisco, California", lat:37.7749, lng:-122.4194},
-  {date:"2026-12-18", name:"Santa Cruz, California", lat:36.9741, lng:-122.0308},
-  {date:"2026-12-19", name:"Monterey, California", lat:36.6002, lng:-121.8947},
-  {date:"2026-12-20", name:"Big Sur, California", lat:36.2704, lng:-121.8081},
-  {date:"2026-12-21", name:"Los Angeles, California", lat:34.0522, lng:-118.2437}
+  {date:"2026-12-10",name:"Portland, Oregon",lat:45.5152,lng:-122.6784},
+  {date:"2026-12-11",name:"Portland, Oregon",lat:45.5152,lng:-122.6784},
+  {date:"2026-12-12",name:"Astoria, Oregon",lat:46.1879,lng:-123.8313},
+  {date:"2026-12-13",name:"Newport, Oregon",lat:44.6368,lng:-124.0535},
+  {date:"2026-12-14",name:"Brookings, Oregon",lat:42.0526,lng:-124.2839},
+  {date:"2026-12-15",name:"Eureka, California",lat:40.8021,lng:-124.1637},
+  {date:"2026-12-16",name:"Mendocino, California",lat:39.3077,lng:-123.7995},
+  {date:"2026-12-17",name:"San Francisco, California",lat:37.7749,lng:-122.4194},
+  {date:"2026-12-18",name:"Santa Cruz, California",lat:36.9741,lng:-122.0308},
+  {date:"2026-12-19",name:"Monterey, California",lat:36.6002,lng:-121.8947},
+  {date:"2026-12-20",name:"Big Sur, California",lat:36.2704,lng:-121.8081},
+  {date:"2026-12-21",name:"Los Angeles, California",lat:34.0522,lng:-118.2437}
 ];
+
+function parseDate(value) {
+  const [year,month,day] = value.split("-").map(Number);
+  return new Date(year,month-1,day);
+}
 
 const today = new Date();
 today.setHours(0,0,0,0);
 
-const index = Math.max(0, stops.findLastIndex(s =>
-  new Date(s.date + "T00:00:00") <= today
-));
-const current = stops[index];
-const next = stops[index + 1];
+let index = stops.findLastIndex(s => parseDate(s.date) <= today);
+if(index < 0) index = 0;
 
-const progress = Math.round(index / (stops.length - 1) * 100);
+const current = stops[index];
+const next = stops.slice(index+1).find(s => s.name !== current.name);
+
+function distance(a,b) {
+  const r = Math.PI/180;
+  const dLat = (b.lat-a.lat)*r;
+  const dLng = (b.lng-a.lng)*r;
+
+  const x =
+    Math.sin(dLat/2)**2 +
+    Math.cos(a.lat*r)*Math.cos(b.lat*r)*
+    Math.sin(dLng/2)**2;
+
+  return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+
+let total = 0;
+let travelled = 0;
+
+for(let i=1;i<stops.length;i++) {
+  const d = distance(stops[i-1],stops[i]);
+  total += d;
+  if(i<=index) travelled += d;
+}
+
+const progress = total
+  ? Math.round(travelled/total*100)
+  : 0;
 
 document.getElementById("current").textContent = current.name;
-document.getElementById("next").textContent = next ? next.name : "Journey complete";
+
+document.getElementById("next").textContent =
+  next ? next.name : "Journey complete";
+
 document.getElementById("date").textContent =
-  today.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
-document.getElementById("percent").textContent = progress + "%";
-document.getElementById("bar").style.width = progress + "%";
+  today.toLocaleDateString("en-US", {
+    weekday:"long",
+    month:"long",
+    day:"numeric",
+    year:"numeric"
+  });
 
-document.getElementById("stops").innerHTML = stops.map((s,i) =>
-  `<div>${i < index ? "✓" : i === index ? "➤" : "○"} ${s.date} · ${s.name}</div>`
-).join("");
+document.getElementById("percent").textContent = progress+"%";
+document.getElementById("bar").style.width = progress+"%";
 
-const map = L.map("map").setView([40,-122],5);
+document.getElementById("stops").innerHTML =
+  stops.map((s,i) => `
+    <div class="stop ${i===index?"active":i<index?"done":""}">
+      <span>${i<index?"✓":i===index?"➤":"○"} ${s.name}</span>
+      <small>${parseDate(s.date).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</small>
+    </div>
+  `).join("");
+
+const map = L.map("map");
 
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  attribution: '&copy; OpenStreetMap contributors'
+  attribution:"&copy; OpenStreetMap contributors"
 }).addTo(map);
 
 const route = stops.map(s => [s.lat,s.lng]);
-L.polyline(route,{color:"#80c6df",weight:4}).addTo(map);
+
+L.polyline(route, {
+  color:"#80c6df",
+  weight:4
+}).addTo(map);
 
 stops.forEach((s,i) => {
-  L.circleMarker([s.lat,s.lng],{
-    radius: i === index ? 9 : 5,
-    color: i === index ? "#80c6df" : "#ffffff",
+  L.circleMarker([s.lat,s.lng], {
+    radius:i===index?9:5,
+    color:i===index?"#80c6df":"#ffffff",
+    fillColor:i===index?"#80c6df":"#ffffff",
     fillOpacity:1
   }).addTo(map).bindPopup(s.name);
 });
 
-const car = L.marker([current.lat,current.lng],{
-  icon: L.divIcon({
-    html:"<span style='font-size:25px'>🚙</span>",
+L.marker([current.lat,current.lng], {
+  icon:L.divIcon({
+    html:"<span style='font-size:26px'>🚙</span>",
     className:"",
-    iconSize:[30,30],
-    iconAnchor:[15,15]
+    iconSize:[32,32],
+    iconAnchor:[16,16]
   })
 }).addTo(map).bindPopup("Our current location");
 
 map.fitBounds(route,{padding:[30,30]});
 </script>
+
 </body>
 </html>
