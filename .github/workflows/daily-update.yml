@@ -94,7 +94,7 @@ jobs:
               footer: {text: "The Roadrunner • Follow the journey"}
             };
 
-            const response = await fetch(process.env.DISCORD_WEBHOOK_URL, {
+          const response = await fetch(process.env.DISCORD_WEBHOOK_URL + "?wait=true", {
               method: "POST",
               headers: {"Content-Type": "application/json"},
               body: JSON.stringify({embeds: [embed]})
