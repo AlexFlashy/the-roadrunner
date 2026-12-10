@@ -1,0 +1,69 @@
+
+name: Daily Road Trip Announcement
+
+on:
+  schedule:
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Announce destination
+        uses: actions/github-script@v7
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        with:
+          script: |
+            const stops = [
+              {date:"2026-12-10",name:"Portland, Oregon"},
+              {date:"2026-12-11",name:"Portland, Oregon"},
+              {date:"2026-12-12",name:"Astoria, Oregon"},
+              {date:"2026-12-13",name:"Newport, Oregon"},
+              {date:"2026-12-14",name:"Brookings, Oregon"},
+              {date:"2026-12-15",name:"Eureka, California"},
+              {date:"2026-12-16",name:"Mendocino, California"},
+              {date:"2026-12-17",name:"San Francisco, California"},
+              {date:"2026-12-18",name:"Santa Cruz, California"},
+              {date:"2026-12-19",name:"Monterey, California"},
+              {date:"2026-12-20",name:"Big Sur, California"},
+              {date:"2026-12-21",name:"Los Angeles, California"}
+            ];
+
+            const parts = new Intl.DateTimeFormat("en-US", {
+              timeZone: "America/New_York",
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit"
+            }).formatToParts(new Date());
+
+            const get = type => parts.find(p => p.type === type).value;
+            const today = `${get("year")}-${get("month")}-${get("day")}`;
+
+            const index = stops.findIndex(s => s.date === today);
+            if (index < 0) {
+              core.info("No destination scheduled for today.");
+              return;
+            }
+
+            const current = stops[index];
+            const previous = stops[index - 1];
+
+            if (previous && previous.name === current.name) {
+              core.info("Same destination as yesterday. Skipping announcement.");
+              return;
+            }
+
+            const next = stops.slice(index + 1).find(s => s.name !== current.name);
+            const message = `🚙 **THE ROADRUNNER HAS ARRIVED**\n\nToday's destination: **${current.name}**\n${next ? `Next stop: **${next.name}**` : "We've reached the end of this route!"}`;
+
+            const response = await fetch(process.env.DISCORD_WEBHOOK_URL, {
+              method: "POST",
+              headers: {"Content-Type": "application/json"},
+              body: JSON.stringify({content: message})
+            });
+
+            if (!response.ok) {
+              throw new Error(`Discord webhook failed: ${response.status}`);
+            }
