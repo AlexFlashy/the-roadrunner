@@ -1,5 +1,5 @@
 
-name: Daily Road Trip Announcement
+name: Daily Road Trip Board
 
 on:
   schedule:
@@ -10,25 +10,25 @@ jobs:
   announce:
     runs-on: ubuntu-latest
     steps:
-      - name: Announce destination
+      - name: Update Discord road trip board
         uses: actions/github-script@v7
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         with:
           script: |
             const stops = [
-              {date:"2026-12-10",name:"Portland, Oregon"},
-              {date:"2026-12-11",name:"Portland, Oregon"},
-              {date:"2026-12-12",name:"Astoria, Oregon"},
-              {date:"2026-12-13",name:"Newport, Oregon"},
-              {date:"2026-12-14",name:"Brookings, Oregon"},
-              {date:"2026-12-15",name:"Eureka, California"},
-              {date:"2026-12-16",name:"Mendocino, California"},
-              {date:"2026-12-17",name:"San Francisco, California"},
-              {date:"2026-12-18",name:"Santa Cruz, California"},
-              {date:"2026-12-19",name:"Monterey, California"},
-              {date:"2026-12-20",name:"Big Sur, California"},
-              {date:"2026-12-21",name:"Los Angeles, California"}
+              {date:"2026-12-10",name:"Portland, Oregon",lat:45.5152,lng:-122.6784},
+              {date:"2026-12-11",name:"Portland, Oregon",lat:45.5152,lng:-122.6784},
+              {date:"2026-12-12",name:"Astoria, Oregon",lat:46.1879,lng:-123.8313},
+              {date:"2026-12-13",name:"Newport, Oregon",lat:44.6368,lng:-124.0535},
+              {date:"2026-12-14",name:"Brookings, Oregon",lat:42.0526,lng:-124.2839},
+              {date:"2026-12-15",name:"Eureka, California",lat:40.8021,lng:-124.1637},
+              {date:"2026-12-16",name:"Mendocino, California",lat:39.3077,lng:-123.7995},
+              {date:"2026-12-17",name:"San Francisco, California",lat:37.7749,lng:-122.4194},
+              {date:"2026-12-18",name:"Santa Cruz, California",lat:36.9741,lng:-122.0308},
+              {date:"2026-12-19",name:"Monterey, California",lat:36.6002,lng:-121.8947},
+              {date:"2026-12-20",name:"Big Sur, California",lat:36.2704,lng:-121.8081},
+              {date:"2026-12-21",name:"Los Angeles, California",lat:34.0522,lng:-118.2437}
             ];
 
             const parts = new Intl.DateTimeFormat("en-US", {
@@ -43,7 +43,7 @@ jobs:
 
             const index = stops.findIndex(s => s.date === today);
             if (index < 0) {
-              core.info("No destination scheduled for today.");
+              core.info("No destination scheduled today.");
               return;
             }
 
@@ -51,17 +51,53 @@ jobs:
             const previous = stops[index - 1];
 
             if (previous && previous.name === current.name) {
-              core.info("Same destination as yesterday. Skipping announcement.");
+              core.info("Same destination as yesterday. Skipping.");
               return;
             }
 
+            const route = stops.filter((s, i) => i === 0 || s.name !== stops[i - 1].name);
+            const routeIndex = route.findIndex(s => s.name === current.name);
+
+            function distance(a, b) {
+              const rad = n => n * Math.PI / 180;
+              const dLat = rad(b.lat - a.lat);
+              const dLng = rad(b.lng - a.lng);
+              const x = Math.sin(dLat/2)**2 +
+                Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) *
+                Math.sin(dLng/2)**2;
+              return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1-x));
+            }
+
+            const total = route.slice(1).reduce(
+              (sum, stop, i) => sum + distance(route[i], stop), 0
+            );
+            const completed = route.slice(1, routeIndex + 1).reduce(
+              (sum, stop, i) => sum + distance(route[i], stop), 0
+            );
+            const progress = total ? Math.round(completed / total * 100) : 0;
+
             const next = stops.slice(index + 1).find(s => s.name !== current.name);
-            const message = `🚙 **THE ROADRUNNER HAS ARRIVED**\n\nToday's destination: **${current.name}**\n${next ? `Next stop: **${next.name}**` : "We've reached the end of this route!"}`;
+
+            const mapUrl = `https://staticmap.openstreetmap.de/staticmap.php?center=${current.lat},${current.lng}&zoom=7&size=800x350&markers=${current.lat},${current.lng},red-pushpin`;
+
+            const embed = {
+              title: "🚙 THE ROADRUNNER",
+              url: "https://alexflashy.github.io/the-roadrunner/",
+              description: `**NOW ARRIVING IN ${current.name.toUpperCase()}**\n\nThe journey continues. The next stop is ${next ? `**${next.name}**` : "**our final destination**"}.`,
+              color: 3447003,
+              fields: [
+                {name: "📍 Current destination", value: current.name, inline: true},
+                {name: "🛣️ Next stop", value: next ? next.name : "Journey complete", inline: true},
+                {name: "Journey progress", value: `${progress}%`, inline: false}
+              ],
+              image: {url: mapUrl},
+              footer: {text: "The Roadrunner • Follow the journey"}
+            };
 
             const response = await fetch(process.env.DISCORD_WEBHOOK_URL, {
               method: "POST",
               headers: {"Content-Type": "application/json"},
-              body: JSON.stringify({content: message})
+              body: JSON.stringify({embeds: [embed]})
             });
 
             if (!response.ok) {
