@@ -103,3 +103,4 @@ jobs:
             if (!response.ok) {
               throw new Error(`Discord webhook failed: ${response.status}`);
             }
+            const message = await response.json();core.info(`ROAD_TRIP_MESSAGE_ID=${message.id}`);
